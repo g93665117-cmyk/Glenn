@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d0d18">
+  <title>AnimeStudio — Character & Storyboard Creator</title>
+  <style>
+    :root {
+      --bg: #0b0b14;
+      --panel: #151524;
+      --text: #f4f2ff;
+      --muted: #9d99b8;
+      --accent: #9b72ff;
+      --accent-glow: rgba(155, 114, 255, 0.25);
+      --border: #2c2b45;
+      --danger: #ff5c7c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 80% 0%, #241942 0%, transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 50px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(11, 11, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo { font-weight: 900; font-size: 20px; letter-spacing: 0.5px; }
+    .logo span { color: var(--accent); }
+    .badge {
+      font-size: 11px;
+      background: var(--accent-glow);
+      color: #d4c2ff;
+      padding: 4px 10px;
+      border-radius: 99px;
+      border: 1px solid var(--accent);
+      font-weight: 700;
+    }
+
+    main {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #251b45 0%, #151524 80%);
+      border: 1px solid #453875;
+      border-radius: 18px;
+      padding: 22px 20px;
+    }
+
+    .hero h1 { font-size: 24px; margin-bottom: 6px; line-height: 1.2; }
+    .hero p { color: #cfc9eb; font-size: 14px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card h2 { font-size: 17px; color: #fff; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d2cceb;
+      margin: 14px 0 6px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      background: #0d0d17;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input[type="file"] { padding: 9px; font-size: 13px; }
+    textarea { min-height: 85px; resize: vertical; }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #7c4dff, #a882ff);
+      color: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .btn:active { opacity: 0.85; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-small {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent-glow);
+      color: #e2d6ff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      border-color: var(--danger);
+      background: rgba(255, 92, 124, 0.15);
+      color: #ffb3c1;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .char-card {
+      background: #0d0d17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .char-avatar {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .char-role {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .char-name { font-size: 16px; font-weight: 800; margin: 2px 0 6px; }
+    .char-detail { font-size: 13px; color: #cfc9eb; margin-bottom: 4px; }
+
+    .storyboard-list {
+      display: grid;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .scene-item {
+      background: #0d0d17;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .scene-meta {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .scene-text { font-size: 14px; color: #e6e3f5; margin-top: 6px; }
+    .empty-state { font-size: 13px; color: var(--muted); text-align: center; padding: 14px 0; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">Anime<span>Studio</span></div>
+    <span class="badge">AUTO-SAVED</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Anime Character & Storyboard Studio</h1>
+      <p>Create your cast with reference images, build AI-ready scene prompts, and export your full script anytime.</p>
+    </section>
+
+    <!-- 1. CHARACTER CREATOR -->
+    <section class="card">
+      <h2>1. Character Profile Creator</h2>
+
+      <div class="grid-2">
+        <div>
+          <label for="charName">Character Name</label>
+          <input type="text" id="charName" placeholder="e.g., Kaelen / Amara">
+        </div>
+        <div>
+          <label for="charRole">Role / Archetype</label>
+          <select id="charRole">
+            <option value="Protagonist">Protagonist</option>
+            <option value="Rival / Deuteragonist">Rival / Deuteragonist</option>
+            <option value="Main Antagonist">Main Antagonist</option>
+            <option value="Mentor / Ally">Mentor / Ally</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="charLook">Appearance & Outfit</label>
+      <input type="text" id="charLook" placeholder="e.g., Silver spiky hair, golden eyes, black & gold armored cloak">
+
+      <div class="grid-2">
+        <div>
+          <label for="charPower">Abilities / Weapon</label>
+          <input type="text" id="charPower" placeholder="e.g., Solar flame magic, twin blades">
+        </div>
+        <div>
+          <label for="charImage">Reference Image (Optional)</label>
+          <input type="file" id="charImage" accept="image/*">
+        </div>
+      </div>
+
+      <button class="btn" onclick="addCharacter()">+ Save Character Profile</button>
+
+      <div id="characterRoster" class="roster-grid"></div>
+    </section>
+
+    <!-- 2. SCENE & PROMPT BUILDER -->
+    <section class="card">
+      <h2>2. Scene & Prompt Builder</h2>
+
+      <label for="sceneTitle">Scene / Chapter Title</label>
+      <input type="text" id="sceneTitle" placeholder="e.g., Chapter 1: Awakening in the Temple">
+
+      <div class="grid-2">
+        <div>
+          <label for="artStyle">Art Style</label>
+          <select id="artStyle">
+            <option value="Modern Shonen Anime, high contrast, dramatic lighting">Modern Shonen (High Contrast)</option>
+            <option value="90s Retro Anime, cel-shaded, nostalgic film grain">90s Retro Cel-Shaded</option>
+            <option value="Black and White Manga Ink, screentones, sharp lineart">Black & White Manga Ink</option>
+            <option value="Soft Watercolor Fantasy Anime, vibrant scenery">Soft Watercolor Fantasy</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="cameraAngle">Camera Shot</label>
+          <select id="cameraAngle">
+            <option value="Wide establishing shot">Wide Establishing Shot</option>
+            <option value="Dramatic close-up portrait">Dramatic Close-Up</option>
+            <option value="Dynamic low-angle action shot">Dynamic Action Angle</option>
+            <option value="Over-the-shoulder perspective">Over-the-Shoulder</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="scenePrompt">Scene Description & Dialogue</label>
+      <textarea id="scenePrompt" placeholder="Tap '+ Insert' on any character card above, then describe the action and setting..."></textarea>
+
+      <button class="btn" onclick="addScene()">+ Add Scene to Storyboard</button>
+    </section>
+
+    <!-- 3. STORYBOARD QUEUE -->
+    <section class="card">
+      <div class="card-header">
+        <h2>3. Storyboard Queue</h2>
+        <button class="btn-small" onclick="exportScript()">Download Script (.txt)</button>
+      </div>
+      <div id="storyboard" class="storyboard-list"></div>
+    </section>
+  </main>
+
+  <script>
+    let characters = JSON.parse(localStorage.getItem('anime_chars')) || [];
+    let scenes = JSON.parse(localStorage.getItem('anime_scenes')) || [];
+
+    function saveAll() {
+      localStorage.setItem('anime_chars', JSON.stringify(characters));
+      localStorage.setItem('anime_scenes', JSON.stringify(scenes));
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderCharacters() {
+      const roster = document.getElementById('characterRoster');
+      if (characters.length === 0) {
+        roster.innerHTML = '<div class="empty-state" style="grid-column: 1 / -1;">No characters saved yet. Create your first character above!</div>';
+        return;
+      }
+
+      roster.innerHTML = characters.map((c, index) => `
