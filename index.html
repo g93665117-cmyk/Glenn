@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0d0d18">
-  <title>AnimeStudio — AI Anime Generator</title>
+  <title>AnimeStudio - AI Anime Generator</title>
   <style>
     :root {
       --bg: #0b0b14;
@@ -82,9 +82,10 @@
     .scene-item { background: #0d0d17; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     .scene-meta { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; margin-bottom: 4px; }
     .scene-text { font-size: 14px; color: #e6e3f5; margin-top: 6px; }
+    .loading-note { font-size: 12px; color: var(--accent); margin-top: 10px; font-weight: 600; }
     .generated-art {
       width: 100%; max-height: 420px; object-fit: contain; border-radius: 10px;
-      margin-top: 12px; border: 1px solid var(--accent); background: #08080f;
+      margin-top: 8px; border: 1px solid var(--accent); background: #08080f;
     }
     .empty-state { font-size: 13px; color: var(--muted); text-align: center; padding: 14px 0; }
   </style>
@@ -107,7 +108,7 @@
       <div class="grid-2">
         <div>
           <label for="charName">Character Name</label>
-          <input type="text" id="charName" placeholder="e.g., Kaelen / Amara">
+          <input type="text" id="charName" placeholder="e.g., Rioma">
         </div>
         <div>
           <label for="charRole">Role / Archetype</label>
@@ -121,12 +122,12 @@
       </div>
 
       <label for="charLook">Appearance and Outfit</label>
-      <input type="text" id="charLook" placeholder="e.g., Silver spiky hair, golden eyes, black and gold armor">
+      <input type="text" id="charLook" placeholder="e.g., Silver spiky hair, gold armor, black eyes">
 
       <div class="grid-2">
         <div>
           <label for="charPower">Abilities / Weapon</label>
-          <input type="text" id="charPower" placeholder="e.g., Solar flame magic, twin blades">
+          <input type="text" id="charPower" placeholder="e.g., Twin blade">
         </div>
         <div>
           <label for="charImage">Reference Image (Optional)</label>
@@ -134,14 +135,14 @@
         </div>
       </div>
 
-      <button class="btn" id="saveCharBtn">+ Save Character Profile</button>
+      <button type="button" class="btn" id="saveCharBtn">+ Save Character Profile</button>
       <div id="characterRoster" class="roster-grid"></div>
     </section>
 
     <section class="card">
       <h2>2. Scene and AI Image Builder</h2>
       <label for="sceneTitle">Scene / Chapter Title</label>
-      <input type="text" id="sceneTitle" placeholder="e.g., Chapter 1: Saving Humanity">
+      <input type="text" id="sceneTitle" placeholder="e.g., Fall of humanity">
 
       <div class="grid-2">
         <div>
@@ -165,23 +166,31 @@
       </div>
 
       <label for="scenePrompt">Scene Description</label>
-      <textarea id="scenePrompt" placeholder="Tap Insert on any character card above, or describe the scene here..."></textarea>
+      <textarea id="scenePrompt" placeholder="Tap + Insert on any character card above, or describe the scene here..."></textarea>
 
-      <button class="btn" id="addSceneBtn">+ Add Scene and Generate Art</button>
+      <button type="button" class="btn" id="addSceneBtn">+ Add Scene and Generate Art</button>
     </section>
 
     <section class="card">
       <div class="card-header">
         <h2>3. Storyboard and Generated Art</h2>
-        <button class="btn-small" id="exportBtn">Download Script (.txt)</button>
+        <button type="button" class="btn-small" id="exportBtn">Download Script (.txt)</button>
       </div>
       <div id="storyboard" class="storyboard-list"></div>
     </section>
   </main>
 
   <script>
-    var characters = JSON.parse(localStorage.getItem('anime_chars') || '[]');
-    var scenes = JSON.parse(localStorage.getItem('anime_scenes') || '[]');
+    var characters = [];
+    var scenes = [];
+
+    try {
+      characters = JSON.parse(localStorage.getItem('anime_chars') || '[]');
+      scenes = JSON.parse(localStorage.getItem('anime_scenes') || '[]');
+    } catch (err) {
+      characters = [];
+      scenes = [];
+    }
 
     function saveAll() {
       try {
@@ -213,7 +222,4 @@
       reader.readAsDataURL(file);
     }
 
-    function buildArtUrl(angle, prompt, style) {
-      var text = encodeURIComponent(angle + ', ' + prompt + ', ' + style);
-      var seed = Math.floor(Math.random() * 999999);
   
